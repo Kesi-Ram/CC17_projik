@@ -1,6 +1,8 @@
 package com.example.cc17_projik
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -26,6 +28,8 @@ class SellActivity : AppCompatActivity() {
             binding.imgPhotoPreview.showItemPhoto(photoUri)
         }.onFailure { showError(it) }
     }
+    private val notifPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +48,11 @@ class SellActivity : AppCompatActivity() {
         if (savedInstanceState == null) restoreDraft()
         else photoUri = savedInstanceState.getString("photo_uri")
         binding.imgPhotoPreview.showItemPhoto(photoUri)
+
+        // Ask for notification permission (Android 13+)
+        if (Build.VERSION.SDK_INT >= 33) {
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun selectedCondition(): Condition? = when (binding.chipGroupCondition.checkedChipId) {
@@ -73,6 +82,7 @@ class SellActivity : AppCompatActivity() {
                     imageUri = photoUri))
             }.onSuccess {
                 published = true
+                NotificationHelper.showProductPostedNotification(this, title)
                 binding.btnPublish.isEnabled = false
                 drafts.edit { remove(store.profileId) }
                 MaterialAlertDialogBuilder(this).setTitle(R.string.item_posted)
