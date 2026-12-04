@@ -24,6 +24,9 @@ class TradeDetailActivity : AppCompatActivity() {
         binding.btnAccept.setOnClickListener { confirm(TradeStatus.ACCEPTED) }
         binding.btnDecline.setOnClickListener { confirm(TradeStatus.DECLINED) }
         binding.btnCancel.setOnClickListener { confirm(TradeStatus.CANCELLED) }
+        binding.btnContact.setOnClickListener {
+            Toast.makeText(this, R.string.contact_not_available, Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onResume() { super.onResume(); render() }
@@ -42,16 +45,19 @@ class TradeDetailActivity : AppCompatActivity() {
             tvTarget.text = getString(R.string.trade_for_value, listing.title)
             btnViewProduct.setOnClickListener { openProduct(listing.id) }
             imgOffer.showItemPhoto(proposal.imageUri)
+            imgTarget.showItemPhoto(listing.imageUri, listing.imageRes)
             tvOfferTitle.text = proposal.offeredTitle
             tvCondition.bindCondition(proposal.offeredCondition)
             tvDescription.text = proposal.offeredDescription
             tvSender.text = getString(R.string.offered_by_value, proposal.senderName)
+            tvRating.isVisible = proposal.senderId == "demo-user-12345"
             tvDate.text = getString(R.string.proposal_date_value, DateFormat.getDateTimeInstance().format(Date(proposal.createdAt)))
             val pending = proposal.status == TradeStatus.PENDING
             val owner = listing.sellerId == store.profileId
             btnAccept.isVisible = pending && owner && listing.available
             btnDecline.isVisible = pending && owner && listing.available
             btnCancel.isVisible = pending && proposal.senderId == store.profileId
+            btnContact.isVisible = pending && owner
         }
     }
 
@@ -59,7 +65,7 @@ class TradeDetailActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(when (status) {
                 TradeStatus.ACCEPTED -> R.string.accept_trade
-                TradeStatus.DECLINED -> R.string.decline_trade
+                TradeStatus.DECLINED -> R.string.reject_offer
                 else -> R.string.cancel_offer
             })
             .setMessage(if (status == TradeStatus.ACCEPTED) R.string.accept_trade_message else R.string.change_trade_message)
