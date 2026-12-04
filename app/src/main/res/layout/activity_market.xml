@@ -124,6 +124,10 @@
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="@string/ui_all"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/toggle_bg"
+                    app:chipStrokeColor="@color/card_stroke"
+                    app:chipStrokeWidth="1dp" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/Others"
                     style="@style/Widget.Material3.Chip.Filter"
