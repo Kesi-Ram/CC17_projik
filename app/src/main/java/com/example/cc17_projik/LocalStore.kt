@@ -19,6 +19,90 @@ class LocalStore private constructor(context: Context) {
         val profile = email.trim().lowercase(Locale.ROOT)
         require(profile.isNotBlank()) { "Enter your profile email." }
         check(preferences.commitChanges { putString("profile", profile) }) { "Could not save your profile. Please try again." }
+        addSampleTradesForProfile(profile)
+    }
+
+    private fun addSampleTradesForProfile(profile: String) {
+        val seededKey = "sample_trades_seeded:$profile"
+        if (preferences.getBoolean(seededKey, false)) return
+
+        val listings = data.listings.toMutableList()
+        val phoneIndex = listings.indexOfFirst {
+            it.sellerId == "demo-seller" && it.title.equals("Iphone 13 Pro Max", ignoreCase = true)
+        }
+        val phone: Listing
+        if (phoneIndex >= 0) {
+            phone = listings[phoneIndex].copy(
+                sellerId = profile,
+                sellerName = profile.substringBefore('@').ifBlank { "Local user" },
+                imageRes = R.drawable.sample_iphone13
+            )
+            listings[phoneIndex] = phone
+        } else {
+            val ownedPhoneIndex = listings.indexOfFirst {
+                it.sellerId == profile && it.title.equals("Iphone 13 Pro Max", ignoreCase = true)
+            }
+            if (ownedPhoneIndex >= 0) {
+                phone = listings[ownedPhoneIndex].copy(imageRes = R.drawable.sample_iphone13)
+                listings[ownedPhoneIndex] = phone
+            } else {
+                phone = Listing(
+                    id = (listings.maxOfOrNull { it.id } ?: 0) + 1,
+                    title = "iPhone 13 Pro Max",
+                    price = 320,
+                    condition = Condition.USED,
+                    category = Category.PHONES,
+                    imageRes = R.drawable.sample_iphone13,
+                    description = "Blue iPhone 13 Pro Max in good condition.",
+                    location = "Not specified",
+                    sellerId = profile,
+                    sellerName = profile.substringBefore('@').ifBlank { "Local user" }
+                )
+                listings.add(phone)
+            }
+        }
+
+        val airPodsIndex = listings.indexOfFirst {
+            it.sellerId == profile && it.title.equals("Airpods pro", ignoreCase = true)
+        }
+        if (airPodsIndex >= 0) {
+            listings[airPodsIndex] = listings[airPodsIndex].copy(imageRes = R.drawable.sample_airpods)
+        } else {
+            listings.add(Listing(
+                id = (listings.maxOfOrNull { it.id } ?: 0) + 1,
+                title = "AirPods Pro",
+                price = 180,
+                condition = Condition.GOOD,
+                category = Category.AUDIO,
+                imageRes = R.drawable.sample_airpods,
+                description = "AirPods Pro with charging case.",
+                location = "Not specified",
+                sellerId = profile,
+                sellerName = profile.substringBefore('@').ifBlank { "Local user" }
+            ))
+        }
+
+        val sampleOfferId = "sample-offer-$profile"
+        val proposals = if (data.proposals.any { it.id == sampleOfferId }) {
+            data.proposals
+        } else {
+            listOf(TradeProposal(
+                id = sampleOfferId,
+                listingId = phone.id,
+                senderId = "demo-user-12345",
+                senderName = "User12345",
+                offeredTitle = "iPhone 11 64gb",
+                offeredDescription = "I want to trade this iPhone for your iPhone 13 Pro Max. I can add cash to cover the value.",
+                offeredCondition = Condition.USED,
+                imageUri = "android.resource://com.example.cc17_projik/" + R.drawable.sample_iphone11,
+                createdAt = System.currentTimeMillis()
+            )) + data.proposals
+        }
+
+        save(data.copy(listings = listings, proposals = proposals))
+        check(preferences.commitChanges { putBoolean(seededKey, true) }) {
+            "Could not save the sample trade items. Please try again."
+        }
     }
 
     fun addListing(listing: Listing) {
@@ -56,8 +140,8 @@ class LocalStore private constructor(context: Context) {
 
         private fun sampleListings() = listOf(
             Listing(1, "Macbook Pro", 430, Condition.GOOD, Category.LAPTOPS),
-            Listing(2, "Iphone 13 Pro Max", 320, Condition.USED, Category.PHONES),
-            Listing(3, "Iphone 11 64gb", 150, Condition.GOOD, Category.PHONES),
+            Listing(2, "Iphone 13 Pro Max", 320, Condition.USED, Category.PHONES, imageRes = R.drawable.sample_iphone13),
+            Listing(3, "Iphone 11 64gb", 150, Condition.GOOD, Category.PHONES, imageRes = R.drawable.sample_iphone11),
             Listing(4, "Samsung Fold 8", 500, Condition.NEW, Category.PHONES),
             Listing(5, "Iphone duo 512gb", 1000, Condition.NEW, Category.PHONES),
             Listing(6, "JBL speaker", 200, Condition.USED, Category.AUDIO),
@@ -72,6 +156,7 @@ object MarketplaceJson {
         put("listings", JSONArray().apply { data.listings.forEach { item -> put(JSONObject().apply {
             put("id", item.id); put("title", item.title); put("price", item.price)
             put("condition", item.condition.name); put("category", item.category.name)
+            put("imageRes", item.imageRes)
             put("description", item.description); put("location", item.location)
             put("sellerId", item.sellerId); put("sellerName", item.sellerName)
             put("imageUri", item.imageUri); put("available", item.available)
@@ -96,6 +181,7 @@ object MarketplaceJson {
                 id = item.getInt("id"), title = item.getString("title"), price = item.getInt("price"),
                 condition = Condition.valueOf(item.getString("condition")),
                 category = Category.valueOf(item.getString("category")),
+                imageRes = item.optInt("imageRes", 0),
                 description = item.optString("description"), location = item.optString("location"),
                 sellerId = item.getString("sellerId"), sellerName = item.getString("sellerName"),
                 imageUri = item.optString("imageUri").takeIf { it.isNotBlank() },
