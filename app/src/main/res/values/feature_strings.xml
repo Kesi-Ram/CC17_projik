@@ -14,15 +14,7 @@
     <string name="available">Available for trade</string>
     <string name="traded">Trade accepted · Item unavailable</string>
     <string name="propose_trade">Propose a trade</string>
-    <string name="purchase">Purchase</string>
-    <string name="contact_seller">Contact seller</string>
-    <string name="purchase_contact_message">Payment and orders are not processed in this prototype. Contact the seller to arrange payment and pickup for %1$s (%2$s).</string>
-    <string name="seller_contact_unavailable">This sample listing has no seller email. Messaging is not connected in this prototype.</string>
-    <string name="purchase_email_subject">Interested in purchasing %1$s</string>
-    <string name="contact_email_subject">Question about %1$s</string>
-    <string name="contact_email_body">Hi %1$s, I am interested in your listing for %2$s. Is it still available?</string>
-    <string name="email_app_unavailable">No email app is available on this device.</string>
-    <string name="ok">OK</string>
+    <string name="purchase_contact">Purchase / Contact seller</string>
     <string name="local_trade_notice">Local prototype: offers are saved on this device. They are not delivered to other devices.</string>
     <string name="local_profile_notice">Local profile: %1$s. Offers and responses stay on this device.</string>
     <string name="trade_for">Trade for</string>
