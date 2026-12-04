@@ -24,8 +24,6 @@ class LocalStore private constructor(context: Context) {
 
     private fun addSampleTradesForProfile(profile: String) {
         val seededKey = "sample_trades_seeded:$profile"
-        if (preferences.getBoolean(seededKey, false)) return
-
         val listings = data.listings.map { listing ->
             val title = listing.title.lowercase(Locale.ROOT)
             val imageResource = when (title) {
@@ -52,6 +50,10 @@ class LocalStore private constructor(context: Context) {
             }
             listing.copy(imageRes = imageResource, description = colorDescription)
         }.toMutableList()
+        if (preferences.getBoolean(seededKey, false)) {
+            if (listings != data.listings) save(data.copy(listings = listings))
+            return
+        }
         val phoneIndex = listings.indexOfFirst {
             it.sellerId == "demo-seller" && it.title.equals("Iphone 13 Pro Max", ignoreCase = true)
         }
