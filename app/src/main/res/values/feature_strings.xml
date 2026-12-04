@@ -105,6 +105,7 @@
     <string name="contact_not_available">Chat is not available in this prototype yet.</string>
     <string name="sample_notification_count">3</string>
     <string name="notification_heading">NOTIFICATIONS</string>
+    <string name="no_notifications">You are all caught up.</string>
     <string name="notification_trade_title">New trade offer</string>
     <string name="notification_trade_message">iPhone 13 Pro Max</string>
     <string name="notification_message_title">Message from --</string>
