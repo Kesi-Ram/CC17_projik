@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.cc17_projik.databinding.ActivityMarketBinding
 import com.example.cc17_projik.databinding.PanelNotificationsBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -176,6 +177,7 @@ class MarketActivity : AppCompatActivity() {
 
         val store = LocalStore.get(this)
         val panelBinding = PanelNotificationsBinding.inflate(layoutInflater)
+        panelBinding.rvNotifications.layoutManager = LinearLayoutManager(this)
         panelBinding.rvNotifications.adapter = notificationAdapter
         panelBinding.rvNotifications.isNestedScrollingEnabled = false
 
