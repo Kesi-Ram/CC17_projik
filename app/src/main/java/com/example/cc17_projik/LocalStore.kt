@@ -12,6 +12,14 @@ class LocalStore private constructor(context: Context) {
         ?: MarketplaceData(listings = sampleListings(), bins = defaultBinLocations())
         private set
 
+    init {
+        // Correct old saved photo IDs and remove duplicate demo entries after an app update.
+        val migratedListings = normalizeSampleListings(data.listings)
+        if (migratedListings != data.listings) {
+            save(data.copy(listings = migratedListings))
+        }
+    }
+
     val profileId: String get() = preferences.getString("profile", "").orEmpty()
     val profileName: String get() = profileId.substringBefore('@').ifBlank { "Local user" }
 
@@ -22,10 +30,9 @@ class LocalStore private constructor(context: Context) {
         addSampleTradesForProfile(profile)
     }
 
-    private fun addSampleTradesForProfile(profile: String) {
-        val seededKey = "sample_trades_seeded:$profile"
+    private fun normalizeSampleListings(source: List<Listing>): List<Listing> {
         val seenSampleListings = mutableSetOf<String>()
-        val listings = data.listings.map { listing ->
+        return source.map { listing ->
             val title = listing.title.lowercase(Locale.ROOT)
             val imageResource = when (title) {
                 "macbook pro" -> R.drawable.item_macbook_pro
@@ -38,7 +45,7 @@ class LocalStore private constructor(context: Context) {
                 "airpods pro" -> R.drawable.item_airpods_pro
                 else -> listing.imageRes
             }
-            val colorDescription = when (title) {
+            val description = when (title) {
                 "macbook pro" -> "Silver MacBook Pro laptop."
                 "iphone 13 pro max" -> "Silver/white iPhone 13 Pro Max with triple rear cameras."
                 "iphone 11 64gb" -> "Black iPhone 11 with dual rear cameras."
@@ -49,10 +56,9 @@ class LocalStore private constructor(context: Context) {
                 "airpods pro" -> "White AirPods Pro earbuds with a white charging case."
                 else -> listing.description
             }
-            listing.copy(imageRes = imageResource, description = colorDescription)
+            listing.copy(imageRes = imageResource, description = description)
         }.filter { listing ->
-            // Older builds inserted the same demo phone and earbuds repeatedly
-            // for a profile. Keep one copy of each seeded sample item.
+            // Older builds inserted these sample items more than once for a profile.
             val sampleKey = when {
                 listing.imageUri == null &&
                     listing.title.equals("Iphone 13 Pro Max", ignoreCase = true) &&
@@ -65,7 +71,12 @@ class LocalStore private constructor(context: Context) {
                 else -> null
             }
             sampleKey == null || seenSampleListings.add(sampleKey)
-        }.toMutableList()
+        }
+    }
+
+    private fun addSampleTradesForProfile(profile: String) {
+        val seededKey = "sample_trades_seeded:$profile"
+        val listings = normalizeSampleListings(data.listings).toMutableList()
         if (preferences.getBoolean(seededKey, false)) {
             if (listings != data.listings) save(data.copy(listings = listings))
             return
