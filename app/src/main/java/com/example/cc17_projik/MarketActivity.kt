@@ -69,6 +69,11 @@ class MarketActivity : AppCompatActivity() {
 
         binding.btnBell.setOnClickListener { toggleNotifications() }
 
+        binding.drawerProfile.setOnClickListener {
+            binding.drawerLayout.closeDrawers()
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+
         // Log out
         binding.drawerLogout.setOnClickListener {
             binding.drawerLayout.closeDrawers()
