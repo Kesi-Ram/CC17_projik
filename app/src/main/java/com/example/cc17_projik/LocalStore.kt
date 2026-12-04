@@ -26,7 +26,32 @@ class LocalStore private constructor(context: Context) {
         val seededKey = "sample_trades_seeded:$profile"
         if (preferences.getBoolean(seededKey, false)) return
 
-        val listings = data.listings.toMutableList()
+        val listings = data.listings.map { listing ->
+            val title = listing.title.lowercase(Locale.ROOT)
+            val imageResource = when (title) {
+                "macbook pro" -> R.drawable.sample_macbook
+                "iphone 13 pro max" -> R.drawable.sample_iphone13
+                "iphone 11 64gb" -> R.drawable.sample_iphone11
+                "samsung fold 8" -> R.drawable.sample_samsung
+                "iphone duo 512gb" -> R.drawable.sample_iphone_white
+                "jbl speaker" -> R.drawable.sample_jbl
+                "washing machine" -> R.drawable.sample_washing_machine
+                "airpods pro" -> R.drawable.sample_airpods
+                else -> listing.imageRes
+            }
+            val colorDescription = when (title) {
+                "macbook pro" -> "Silver MacBook Pro laptop."
+                "iphone 13 pro max" -> "Silver/white iPhone 13 Pro Max with triple rear cameras."
+                "iphone 11 64gb" -> "Black iPhone 11 with dual rear cameras."
+                "samsung fold 8" -> "Dark gray Samsung smartphone."
+                "iphone duo 512gb" -> "White dual-camera iPhone."
+                "jbl speaker" -> "Orange-red JBL portable speaker."
+                "washing machine" -> "White front-load washing machine."
+                "airpods pro" -> "White AirPods Pro earbuds with a white charging case."
+                else -> listing.description
+            }
+            listing.copy(imageRes = imageResource, description = colorDescription)
+        }.toMutableList()
         val phoneIndex = listings.indexOfFirst {
             it.sellerId == "demo-seller" && it.title.equals("Iphone 13 Pro Max", ignoreCase = true)
         }
@@ -146,21 +171,21 @@ class LocalStore private constructor(context: Context) {
         }
 
         private fun sampleListings() = listOf(
-            Listing(1, "Macbook Pro", 430, Condition.GOOD, Category.LAPTOPS),
+            Listing(1, "Macbook Pro", 430, Condition.GOOD, Category.LAPTOPS, imageRes = R.drawable.sample_macbook),
             Listing(2, "Iphone 13 Pro Max", 320, Condition.USED, Category.PHONES, imageRes = R.drawable.sample_iphone13),
             Listing(3, "Iphone 11 64gb", 150, Condition.GOOD, Category.PHONES, imageRes = R.drawable.sample_iphone11),
-            Listing(4, "Samsung Fold 8", 500, Condition.NEW, Category.PHONES),
-            Listing(5, "Iphone duo 512gb", 1000, Condition.NEW, Category.PHONES),
-            Listing(6, "JBL speaker", 200, Condition.USED, Category.AUDIO),
-            Listing(7, "Washing Machine", 70, Condition.USED, Category.OTHERS)
+            Listing(4, "Samsung Fold 8", 500, Condition.NEW, Category.PHONES, imageRes = R.drawable.sample_samsung),
+            Listing(5, "Iphone duo 512gb", 1000, Condition.NEW, Category.PHONES, imageRes = R.drawable.sample_iphone_white),
+            Listing(6, "JBL speaker", 200, Condition.USED, Category.AUDIO, imageRes = R.drawable.sample_jbl),
+            Listing(7, "Washing Machine", 70, Condition.USED, Category.OTHERS, imageRes = R.drawable.sample_washing_machine)
         ).map { item ->
             val photoMatchedDescription = when (item.id) {
-                1 -> "Silver MacBook Pro laptop with a pink and purple desktop image."
-                2 -> "Silver/white iPhone 13 Pro Max with a triple-camera rear module."
+                1 -> "Silver MacBook Pro laptop."
+                2 -> "Silver/white iPhone 13 Pro Max with triple rear cameras."
                 3 -> "Black iPhone 11 with dual rear cameras."
-                4 -> "Dark gray Samsung Galaxy smartphone."
-                5 -> "White dual-camera iPhone with a front display."
-                6 -> "Orange JBL portable Bluetooth speaker."
+                4 -> "Dark gray Samsung smartphone."
+                5 -> "White dual-camera iPhone."
+                6 -> "Orange-red JBL portable speaker."
                 7 -> "White front-load washing machine."
                 else -> "Sample GadgetLoop marketplace listing."
             }
