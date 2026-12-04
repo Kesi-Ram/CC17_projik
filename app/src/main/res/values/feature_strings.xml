@@ -38,6 +38,10 @@
     <string name="trades">Trades</string>
     <string name="ui_market">Market</string>
     <string name="ui_all">All</string>
+    <string name="profile_title">Profile</string>
+    <string name="your_local_profile">Your local profile</string>
+    <string name="active_listings">Active Listings</string>
+    <string name="empty_active_listings">You have no active listings yet.</string>
     <string name="ui_my_listings">My listings</string>
     <string name="view_my_listings">View my listings</string>
     <string name="received">Received</string>
