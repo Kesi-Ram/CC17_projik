@@ -1,16 +1,24 @@
 package com.example.cc17_projik
 
+import android.app.Dialog
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
+import androidx.core.view.isVisible
 import androidx.core.view.ViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cc17_projik.databinding.ActivityMarketBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MarketActivity : AppCompatActivity() {
 
@@ -25,6 +33,7 @@ class MarketActivity : AppCompatActivity() {
     // The category currently selected in the chip group (null = show everything).
     private var selectedCategory: Category? = null
     private var showingMyListings = false
+    private var notificationsDialog: Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,10 +66,8 @@ class MarketActivity : AppCompatActivity() {
             binding.drawerLayout.openDrawer(GravityCompat.START)
         }
 
-        // Display notification message.
-        binding.btnBell.setOnClickListener {
-            Toast.makeText(this, R.string.ui_notifications, Toast.LENGTH_SHORT).show()
-        }
+        binding.tvBellCount.text = getString(R.string.sample_notification_count)
+        binding.btnBell.setOnClickListener { toggleNotifications() }
 
         // Log out
         binding.drawerLogout.setOnClickListener {
@@ -159,6 +166,63 @@ class MarketActivity : AppCompatActivity() {
 
         listingAdapter.submitList(shown)
     }
+
+    private fun toggleNotifications() {
+        if (notificationsDialog?.isShowing == true) {
+            notificationsDialog?.dismiss()
+            return
+        }
+
+        val panel = layoutInflater.inflate(R.layout.panel_notifications, null)
+        val dialog = Dialog(this)
+        dialog.setContentView(panel)
+        dialog.setCanceledOnTouchOutside(true)
+
+        val panelWidth = resources.displayMetrics.widthPixels - dp(24)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setDimAmount(0.28f)
+            val windowParams = attributes
+            windowParams.gravity = Gravity.TOP or Gravity.END
+            windowParams.x = dp(12)
+            windowParams.y = dp(112)
+            windowParams.width = panelWidth
+            windowParams.height = WindowManager.LayoutParams.WRAP_CONTENT
+            windowParams.dimAmount = 0.28f
+            attributes = windowParams
+        }
+        dialog.setOnDismissListener { notificationsDialog = null }
+        notificationsDialog = dialog
+        dialog.show()
+        dialog.window?.setLayout(panelWidth, WindowManager.LayoutParams.WRAP_CONTENT)
+
+        binding.tvBellCount.isVisible = false
+
+        panel.findViewById<View>(R.id.notificationTradeOffer).setOnClickListener {
+            dialog.dismiss()
+            startActivity(Intent(this, TradeActivity::class.java))
+        }
+        panel.findViewById<View>(R.id.notificationMessage).setOnClickListener {
+            dialog.dismiss()
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notification_message_title)
+                .setMessage(R.string.contact_not_available)
+                .setPositiveButton(R.string.confirm, null)
+                .show()
+        }
+        panel.findViewById<View>(R.id.notificationCommunityEvent).setOnClickListener {
+            dialog.dismiss()
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notification_community_title)
+                .setMessage(R.string.notification_event_details)
+                .setPositiveButton(R.string.confirm, null)
+                .show()
+        }
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     // ---------------------------------------------------------
     // BOTTOM NAVIGATION
