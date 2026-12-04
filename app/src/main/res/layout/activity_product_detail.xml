@@ -107,6 +107,18 @@
             android:textColor="@color/ink"
             android:textSize="16sp" />
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPurchase"
+            style="@style/ActionButton"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/purchase" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnContactSeller"
+            style="@style/ActionButton.Outlined"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/contact_seller" />
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnProposeTrade"
             style="@style/ActionButton"
             android:layout_height="wrap_content"
