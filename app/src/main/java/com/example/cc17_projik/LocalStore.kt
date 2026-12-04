@@ -35,7 +35,8 @@ class LocalStore private constructor(context: Context) {
             phone = listings[phoneIndex].copy(
                 sellerId = profile,
                 sellerName = profile.substringBefore('@').ifBlank { "Local user" },
-                imageRes = R.drawable.sample_iphone13
+                imageRes = R.drawable.sample_iphone13,
+                description = "Silver/white iPhone 13 Pro Max with triple rear cameras."
             )
             listings[phoneIndex] = phone
         } else {
@@ -43,7 +44,10 @@ class LocalStore private constructor(context: Context) {
                 it.sellerId == profile && it.title.equals("Iphone 13 Pro Max", ignoreCase = true)
             }
             if (ownedPhoneIndex >= 0) {
-                phone = listings[ownedPhoneIndex].copy(imageRes = R.drawable.sample_iphone13)
+                phone = listings[ownedPhoneIndex].copy(
+                    imageRes = R.drawable.sample_iphone13,
+                    description = "Silver/white iPhone 13 Pro Max with triple rear cameras."
+                )
                 listings[ownedPhoneIndex] = phone
             } else {
                 phone = Listing(
@@ -66,7 +70,10 @@ class LocalStore private constructor(context: Context) {
             it.sellerId == profile && it.title.equals("Airpods pro", ignoreCase = true)
         }
         if (airPodsIndex >= 0) {
-            listings[airPodsIndex] = listings[airPodsIndex].copy(imageRes = R.drawable.sample_airpods)
+            listings[airPodsIndex] = listings[airPodsIndex].copy(
+                imageRes = R.drawable.sample_airpods,
+                description = "White AirPods Pro earbuds with a white charging case."
+            )
         } else {
             listings.add(Listing(
                 id = (listings.maxOfOrNull { it.id } ?: 0) + 1,
@@ -75,7 +82,7 @@ class LocalStore private constructor(context: Context) {
                 condition = Condition.GOOD,
                 category = Category.AUDIO,
                 imageRes = R.drawable.sample_airpods,
-                description = "AirPods Pro with charging case.",
+                description = "White AirPods Pro earbuds with a white charging case.",
                 location = "Not specified",
                 sellerId = profile,
                 sellerName = profile.substringBefore('@').ifBlank { "Local user" }
@@ -146,8 +153,24 @@ class LocalStore private constructor(context: Context) {
             Listing(5, "Iphone duo 512gb", 1000, Condition.NEW, Category.PHONES),
             Listing(6, "JBL speaker", 200, Condition.USED, Category.AUDIO),
             Listing(7, "Washing Machine", 70, Condition.USED, Category.OTHERS)
-        ).map { it.copy(description = "Sample listing for the GadgetLoop prototype. Replace this with an actual item description, included accessories, and any known issues.",
-            sellerId = "demo-seller", sellerName = "Demo seller", location = "Not specified") }
+        ).map { item ->
+            val photoMatchedDescription = when (item.id) {
+                1 -> "Silver MacBook Pro laptop with a pink and purple desktop image."
+                2 -> "Silver/white iPhone 13 Pro Max with a triple-camera rear module."
+                3 -> "Black iPhone 11 with dual rear cameras."
+                4 -> "Dark gray Samsung Galaxy smartphone."
+                5 -> "White dual-camera iPhone with a front display."
+                6 -> "Orange JBL portable Bluetooth speaker."
+                7 -> "White front-load washing machine."
+                else -> "Sample GadgetLoop marketplace listing."
+            }
+            item.copy(
+                description = photoMatchedDescription,
+                sellerId = "demo-seller",
+                sellerName = "Demo seller",
+                location = "Not specified"
+            )
+        }
     }
 }
 
