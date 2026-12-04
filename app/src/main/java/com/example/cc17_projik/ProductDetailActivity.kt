@@ -1,16 +1,11 @@
 package com.example.cc17_projik
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
 import com.example.cc17_projik.databinding.ActivityProductDetailBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class ProductDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProductDetailBinding
@@ -50,26 +45,7 @@ class ProductDetailActivity : AppCompatActivity() {
                 it.listingId == listingId && it.senderId == store.profileId && it.status == TradeStatus.PENDING
             }
 
-            btnPurchase.isVisible = !ownListing
-            btnContactSeller.isVisible = !ownListing
-            btnPurchase.isEnabled = item.available
-            btnPurchase.setOnClickListener {
-                MaterialAlertDialogBuilder(this@ProductDetailActivity)
-                    .setTitle(R.string.purchase)
-                    .setMessage(getString(
-                        R.string.purchase_contact_message,
-                        item.title,
-                        getString(R.string.price_value, item.price)
-                    ))
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.contact_seller) { _, _ ->
-                        contactSeller(item, purchaseInquiry = true)
-                    }
-                    .show()
-            }
-            btnContactSeller.setOnClickListener {
-                contactSeller(item, purchaseInquiry = false)
-            }
+            btnPurchaseContact.isVisible = !ownListing
 
             btnProposeTrade.isEnabled = item.available || ownListing
             btnProposeTrade.setText(when {
@@ -87,38 +63,6 @@ class ProductDetailActivity : AppCompatActivity() {
                         .putExtra(EXTRA_LISTING_ID, listingId))
                 }
             }
-        }
-    }
-
-    private fun contactSeller(item: Listing, purchaseInquiry: Boolean) {
-        val sellerEmail = item.sellerId.takeIf {
-            Patterns.EMAIL_ADDRESS.matcher(it).matches()
-        }
-        if (sellerEmail == null) {
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.contact_seller)
-                .setMessage(R.string.seller_contact_unavailable)
-                .setPositiveButton(R.string.ok, null)
-                .show()
-            return
-        }
-
-        val subject = if (purchaseInquiry) {
-            getString(R.string.purchase_email_subject, item.title)
-        } else {
-            getString(R.string.contact_email_subject, item.title)
-        }
-        val body = getString(R.string.contact_email_body, item.sellerName, item.title)
-        val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-            data = Uri.fromParts("mailto", sellerEmail, null)
-            putExtra(Intent.EXTRA_SUBJECT, subject)
-            putExtra(Intent.EXTRA_TEXT, body)
-        }
-
-        try {
-            startActivity(emailIntent)
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.email_app_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 
