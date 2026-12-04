@@ -107,7 +107,7 @@
     <string name="notification_heading">NOTIFICATIONS</string>
     <string name="notification_trade_title">New trade offer</string>
     <string name="notification_trade_message">iPhone 13 Pro Max</string>
-    <string name="notification_message_title">Message from Alex</string>
+    <string name="notification_message_title">Message from --</string>
     <string name="notification_message_preview">Is this still available?</string>
     <string name="notification_community_title">Community event</string>
     <string name="notification_community_preview">E-waste Donation drive event next week! Click for more info.</string>
