@@ -56,6 +56,11 @@ class Dashboard : AppCompatActivity() {
             binding.drawerLayout.openDrawer(androidx.core.view.GravityCompat.START)
         }
 
+        binding.drawerProfile.setOnClickListener {
+            binding.drawerLayout.closeDrawers()
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+
         // Log out closes the drawer
         binding.drawerLogout.setOnClickListener {
 
