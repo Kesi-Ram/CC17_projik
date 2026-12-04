@@ -94,6 +94,7 @@
     <string name="outgoing_status">%1$s · Offered by %2$s</string>
     <string name="item_posted">Item posted</string>
     <string name="item_posted_message">Your listing is saved in the marketplace on this device.</string>
+    <string name="product_posted_success_message">%1$s was posted successfully.</string>
     <string name="listing_posted_banner">%1$s was posted.</string>
     <string name="view_market">View Market</string>
     <string name="draft_saved">Draft saved on this device.</string>
