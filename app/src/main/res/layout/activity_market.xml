@@ -118,11 +118,17 @@
                 app:singleLine="true"
                 app:singleSelection="true">
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/Others"
+                    android:id="@+id/All"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
+                    android:text="@string/ui_all"
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/Others"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="@string/ui_others"
                     app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/toggle_bg"
