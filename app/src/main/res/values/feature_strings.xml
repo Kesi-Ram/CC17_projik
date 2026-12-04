@@ -92,4 +92,11 @@
     <string name="view_market">View Market</string>
     <string name="draft_saved">Draft saved on this device.</string>
     <string name="local_login_notice">Prototype only. Use an email to identify a local profile; no online account is created or authenticated. Listings and trades stay on this device.</string>
+    <string name="offered_item_photo">Photo of the offered item</string>
+    <string name="your_item_photo">Photo of your item</string>
+    <string name="trade_direction">Trade direction</string>
+    <string name="sample_rating">★ 4.5</string>
+    <string name="contact_user">Contact User</string>
+    <string name="contact_not_available">Chat is not available in this prototype yet.</string>
+    <string name="reject_offer">Reject offer</string>
 </resources>
