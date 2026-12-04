@@ -24,17 +24,18 @@ class LocalStore private constructor(context: Context) {
 
     private fun addSampleTradesForProfile(profile: String) {
         val seededKey = "sample_trades_seeded:$profile"
+        val seenSampleListings = mutableSetOf<String>()
         val listings = data.listings.map { listing ->
             val title = listing.title.lowercase(Locale.ROOT)
             val imageResource = when (title) {
-                "macbook pro" -> R.drawable.sample_macbook
-                "iphone 13 pro max" -> R.drawable.sample_iphone13
-                "iphone 11 64gb" -> R.drawable.sample_iphone11
-                "samsung fold 8" -> R.drawable.sample_samsung
-                "iphone duo 512gb" -> R.drawable.sample_iphone_white
-                "jbl speaker" -> R.drawable.sample_jbl
-                "washing machine" -> R.drawable.sample_washing_machine
-                "airpods pro" -> R.drawable.sample_airpods
+                "macbook pro" -> R.drawable.item_macbook_pro
+                "iphone 13 pro max" -> R.drawable.item_iphone_13_pro_max
+                "iphone 11 64gb" -> R.drawable.item_iphone_11_64gb
+                "samsung fold 8" -> R.drawable.item_samsung_fold_8
+                "iphone duo 512gb" -> R.drawable.item_iphone_duo_512gb
+                "jbl speaker" -> R.drawable.item_jbl_speaker
+                "washing machine" -> R.drawable.item_washing_machine
+                "airpods pro" -> R.drawable.item_airpods_pro
                 else -> listing.imageRes
             }
             val colorDescription = when (title) {
@@ -49,6 +50,21 @@ class LocalStore private constructor(context: Context) {
                 else -> listing.description
             }
             listing.copy(imageRes = imageResource, description = colorDescription)
+        }.filter { listing ->
+            // Older builds inserted the same demo phone and earbuds repeatedly
+            // for a profile. Keep one copy of each seeded sample item.
+            val sampleKey = when {
+                listing.imageUri == null &&
+                    listing.title.equals("Iphone 13 Pro Max", ignoreCase = true) &&
+                    listing.price == 320 && listing.category == Category.PHONES ->
+                    "${listing.sellerId}|iphone13"
+                listing.imageUri == null &&
+                    listing.title.equals("Airpods pro", ignoreCase = true) &&
+                    listing.price == 180 && listing.category == Category.AUDIO ->
+                    "${listing.sellerId}|airpods"
+                else -> null
+            }
+            sampleKey == null || seenSampleListings.add(sampleKey)
         }.toMutableList()
         if (preferences.getBoolean(seededKey, false)) {
             if (listings != data.listings) save(data.copy(listings = listings))
@@ -62,7 +78,7 @@ class LocalStore private constructor(context: Context) {
             phone = listings[phoneIndex].copy(
                 sellerId = profile,
                 sellerName = profile.substringBefore('@').ifBlank { "Local user" },
-                imageRes = R.drawable.sample_iphone13,
+                imageRes = R.drawable.item_iphone_13_pro_max,
                 description = "Silver/white iPhone 13 Pro Max with triple rear cameras."
             )
             listings[phoneIndex] = phone
@@ -72,7 +88,7 @@ class LocalStore private constructor(context: Context) {
             }
             if (ownedPhoneIndex >= 0) {
                 phone = listings[ownedPhoneIndex].copy(
-                    imageRes = R.drawable.sample_iphone13,
+                    imageRes = R.drawable.item_iphone_13_pro_max,
                     description = "Silver/white iPhone 13 Pro Max with triple rear cameras."
                 )
                 listings[ownedPhoneIndex] = phone
@@ -83,7 +99,7 @@ class LocalStore private constructor(context: Context) {
                     price = 320,
                     condition = Condition.USED,
                     category = Category.PHONES,
-                    imageRes = R.drawable.sample_iphone13,
+                    imageRes = R.drawable.item_iphone_13_pro_max,
                     description = "Blue iPhone 13 Pro Max in good condition.",
                     location = "Not specified",
                     sellerId = profile,
@@ -98,7 +114,7 @@ class LocalStore private constructor(context: Context) {
         }
         if (airPodsIndex >= 0) {
             listings[airPodsIndex] = listings[airPodsIndex].copy(
-                imageRes = R.drawable.sample_airpods,
+                imageRes = R.drawable.item_iphone_13_pro_max,
                 description = "White AirPods Pro earbuds with a white charging case."
             )
         } else {
@@ -108,7 +124,7 @@ class LocalStore private constructor(context: Context) {
                 price = 180,
                 condition = Condition.GOOD,
                 category = Category.AUDIO,
-                imageRes = R.drawable.sample_airpods,
+                imageRes = R.drawable.item_iphone_13_pro_max,
                 description = "White AirPods Pro earbuds with a white charging case.",
                 location = "Not specified",
                 sellerId = profile,
@@ -128,7 +144,7 @@ class LocalStore private constructor(context: Context) {
                 offeredTitle = "iPhone 11 64gb",
                 offeredDescription = "I want to trade this iPhone for your iPhone 13 Pro Max. I can add cash to cover the value.",
                 offeredCondition = Condition.USED,
-                imageUri = "android.resource://com.example.cc17_projik/" + R.drawable.sample_iphone11,
+                imageUri = "android.resource://com.example.cc17_projik/" + R.drawable.item_iphone_duo_512gb,
                 createdAt = System.currentTimeMillis()
             )) + data.proposals
         }
@@ -173,13 +189,13 @@ class LocalStore private constructor(context: Context) {
         }
 
         private fun sampleListings() = listOf(
-            Listing(1, "Macbook Pro", 430, Condition.GOOD, Category.LAPTOPS, imageRes = R.drawable.sample_macbook),
-            Listing(2, "Iphone 13 Pro Max", 320, Condition.USED, Category.PHONES, imageRes = R.drawable.sample_iphone13),
-            Listing(3, "Iphone 11 64gb", 150, Condition.GOOD, Category.PHONES, imageRes = R.drawable.sample_iphone11),
-            Listing(4, "Samsung Fold 8", 500, Condition.NEW, Category.PHONES, imageRes = R.drawable.sample_samsung),
-            Listing(5, "Iphone duo 512gb", 1000, Condition.NEW, Category.PHONES, imageRes = R.drawable.sample_iphone_white),
-            Listing(6, "JBL speaker", 200, Condition.USED, Category.AUDIO, imageRes = R.drawable.sample_jbl),
-            Listing(7, "Washing Machine", 70, Condition.USED, Category.OTHERS, imageRes = R.drawable.sample_washing_machine)
+            Listing(1, "Macbook Pro", 430, Condition.GOOD, Category.LAPTOPS, imageRes = R.drawable.item_macbook_pro),
+            Listing(2, "Iphone 13 Pro Max", 320, Condition.USED, Category.PHONES, imageRes = R.drawable.item_iphone_13_pro_max),
+            Listing(3, "Iphone 11 64gb", 150, Condition.GOOD, Category.PHONES, imageRes = R.drawable.item_iphone_11_64gb),
+            Listing(4, "Samsung Fold 8", 500, Condition.NEW, Category.PHONES, imageRes = R.drawable.item_samsung_fold_8),
+            Listing(5, "Iphone duo 512gb", 1000, Condition.NEW, Category.PHONES, imageRes = R.drawable.item_iphone_duo_512gb),
+            Listing(6, "JBL speaker", 200, Condition.USED, Category.AUDIO, imageRes = R.drawable.item_jbl_speaker),
+            Listing(7, "Washing Machine", 70, Condition.USED, Category.OTHERS, imageRes = R.drawable.item_washing_machine)
         ).map { item ->
             val photoMatchedDescription = when (item.id) {
                 1 -> "Silver MacBook Pro laptop."
