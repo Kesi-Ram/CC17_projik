@@ -222,7 +222,7 @@ class LocalStore private constructor(context: Context) {
         save(data.copy(listings = listings, proposals = proposals, notifications = notifications))
     }
 
-    fun addListing(listing: Listing) {
+    fun addListing(listing: Listing): Listing {
         require(profileId.isNotBlank()) { "Choose a local profile first." }
         require(listing.title.isNotBlank() && listing.description.isNotBlank()) { "Enter a title and description." }
         require(listing.price > 0) { "Enter a valid price." }
@@ -241,6 +241,7 @@ class LocalStore private constructor(context: Context) {
             listings = listOf(saved) + data.listings,
             notifications = listOf(notification) + data.notifications
         ))
+        return saved
     }
 
     fun propose(listingId: Int, title: String, description: String, condition: Condition, imageUri: String?) {
