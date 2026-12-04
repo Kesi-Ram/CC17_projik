@@ -71,16 +71,43 @@
                     android:textSize="12sp" />
             </FrameLayout>
         </LinearLayout>
+        <!-- Switch between public products and your own posts. -->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/marketModeTabs"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="10dp"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/header">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/marketMode"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/ui_market" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/myListingsMode"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/ui_my_listings" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
         <!-- Category chips -->
         <HorizontalScrollView
             android:id="@+id/chipScroll"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:scrollbars="none"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/header">
+            app:layout_constraintTop_toBottomOf="@id/marketModeTabs">
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroup"
                 android:layout_width="wrap_content"
@@ -157,19 +184,17 @@
         <!-- Bottom nav (Market is the active tab) -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvMarket"
-            android:layout_width="409dp"
-            android:layout_height="753dp"
-            android:layout_marginTop="12dp"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
             android:clipToPadding="false"
             android:paddingHorizontal="10dp"
-            android:paddingBottom="120dp"
+            android:paddingBottom="16dp"
             app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/bottomNav"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="1.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/chipScroll"
-            app:layout_constraintVertical_bias="1.0"
             app:spanCount="2"
             tools:listitem="@layout/item_listing" />
         <include
