@@ -34,10 +34,29 @@ data class BinLocation(
                     URLEncoder.encode("$name, $address", "UTF-8"))
 }
 
+enum class NotificationType {
+    NEW_LISTING, NEW_TRADE_OFFER, TRADE_UPDATE, COMMUNITY_EVENT
+}
+
+data class AppNotification(
+    val id: String,
+    val title: String,
+    val message: String,
+    val type: NotificationType,
+    val actorId: String = "",
+    val actorName: String = "",
+    val recipientId: String? = null,
+    val listingId: Int? = null,
+    val proposalId: String? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+    val readBy: List<String> = emptyList()
+)
+
 data class MarketplaceData(
     val listings: List<Listing> = emptyList(),
     val proposals: List<TradeProposal> = emptyList(),
-    val bins: List<BinLocation> = emptyList()
+    val bins: List<BinLocation> = emptyList(),
+    val notifications: List<AppNotification> = emptyList()
 )
 
 /** Business rules are independent of Android so ownership and state transitions can be tested. */

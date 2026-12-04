@@ -12,7 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import com.example.cc17_projik.databinding.ActivitySellBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import org.json.JSONObject
 
 class SellActivity : AppCompatActivity() {
@@ -49,7 +49,6 @@ class SellActivity : AppCompatActivity() {
         else photoUri = savedInstanceState.getString("photo_uri")
         binding.imgPhotoPreview.showItemPhoto(photoUri)
 
-        // Ask for notification permission (Android 13+)
         if (Build.VERSION.SDK_INT >= 33) {
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -80,18 +79,21 @@ class SellActivity : AppCompatActivity() {
                 store.addListing(Listing(id = 0, title = title, price = price, condition = condition,
                     category = category, description = description, location = binding.etLocation.text.toString().trim(),
                     imageUri = photoUri))
-            }.onSuccess {
+            }.onSuccess { postedListing ->
                 published = true
-                NotificationHelper.showProductPostedNotification(this, title)
+                NotificationHelper.showProductPostedNotification(this, postedListing.title)
                 binding.btnPublish.isEnabled = false
                 drafts.edit { remove(store.profileId) }
-                MaterialAlertDialogBuilder(this).setTitle(R.string.item_posted)
-                    .setMessage(R.string.item_posted_message).setCancelable(false)
-                    .setPositiveButton(R.string.view_market) { _, _ ->
-                        startActivity(Intent(this, MarketActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-                        finish()
-                    }.setNegativeButton(android.R.string.ok) { _, _ -> finish() }.show()
+                Snackbar.make(
+                    binding.root,
+                    getString(R.string.listing_posted_banner, postedListing.title),
+                    Snackbar.LENGTH_LONG
+                ).setAction(R.string.view_my_listings) {
+                    startActivity(Intent(this, MarketActivity::class.java)
+                        .putExtra(MarketActivity.EXTRA_SHOW_MY_LISTINGS, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                    finish()
+                }.show()
             }.onFailure { showError(it) }
         }
     }

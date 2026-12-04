@@ -54,12 +54,6 @@
                 android:inputType="text"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAddBin"
-            style="@style/ActionButton"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/add_bin" />
     </LinearLayout>
     <FrameLayout
         android:layout_width="match_parent"
