@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
-import android.view.View
 import android.view.WindowManager
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
@@ -17,6 +16,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cc17_projik.databinding.ActivityMarketBinding
+import com.example.cc17_projik.databinding.PanelNotificationsBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MarketActivity : AppCompatActivity() {
@@ -33,6 +33,7 @@ class MarketActivity : AppCompatActivity() {
     private var selectedCategory: Category? = null
     private var showingMyListings = false
     private var notificationsDialog: Dialog? = null
+    private val notificationAdapter = NotificationAdapter { openNotification(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,7 +66,6 @@ class MarketActivity : AppCompatActivity() {
             binding.drawerLayout.openDrawer(GravityCompat.START)
         }
 
-        binding.tvBellCount.text = getString(R.string.sample_notification_count)
         binding.btnBell.setOnClickListener { toggleNotifications() }
 
         // Log out
@@ -96,6 +96,7 @@ class MarketActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refreshListings()
+        refreshNotificationBadge()
     }
 
     // ---------------------------------------------------------
@@ -172,52 +173,76 @@ class MarketActivity : AppCompatActivity() {
             return
         }
 
-        val panel = layoutInflater.inflate(R.layout.panel_notifications, null)
+        val store = LocalStore.get(this)
+        val panelBinding = PanelNotificationsBinding.inflate(layoutInflater)
+        panelBinding.rvNotifications.adapter = notificationAdapter
+        panelBinding.rvNotifications.isNestedScrollingEnabled = false
+
+        val rows = store.notificationsForCurrentProfile().map { notification ->
+            val listing = notification.listingId?.let { id ->
+                store.data.listings.find { it.id == id }
+            }
+            NotificationRow(notification, listing)
+        }
+        notificationAdapter.submitList(rows)
+        panelBinding.tvNoNotifications.isVisible = rows.isEmpty()
+
         val dialog = Dialog(this)
-        dialog.setContentView(panel)
+        dialog.setContentView(panelBinding.root)
         dialog.setCanceledOnTouchOutside(true)
 
         val panelWidth = resources.displayMetrics.widthPixels - dp(24)
+        val panelHeight = minOf(dp(380), resources.displayMetrics.heightPixels - dp(160))
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setDimAmount(0.28f)
             val windowParams = attributes
             windowParams.gravity = Gravity.TOP or Gravity.END
             windowParams.x = dp(12)
             windowParams.y = dp(112)
             windowParams.width = panelWidth
-            windowParams.height = WindowManager.LayoutParams.WRAP_CONTENT
+            windowParams.height = panelHeight
             windowParams.dimAmount = 0.28f
             attributes = windowParams
         }
         dialog.setOnDismissListener { notificationsDialog = null }
         notificationsDialog = dialog
         dialog.show()
-        dialog.window?.setLayout(panelWidth, WindowManager.LayoutParams.WRAP_CONTENT)
+        dialog.window?.setLayout(panelWidth, panelHeight)
 
-        binding.tvBellCount.isVisible = false
+        store.markNotificationsRead()
+        refreshNotificationBadge()
+    }
 
-        panel.findViewById<View>(R.id.notificationTradeOffer).setOnClickListener {
-            dialog.dismiss()
-            startActivity(Intent(this, TradeActivity::class.java))
+    private fun openNotification(notification: AppNotification) {
+        notificationsDialog?.dismiss()
+        when (notification.type) {
+            NotificationType.NEW_LISTING -> {
+                notification.listingId?.let { openProduct(it) }
+            }
+            NotificationType.NEW_TRADE_OFFER, NotificationType.TRADE_UPDATE -> {
+                val proposalId = notification.proposalId
+                if (proposalId == null) {
+                    startActivity(Intent(this, TradeActivity::class.java))
+                } else {
+                    startActivity(Intent(this, TradeDetailActivity::class.java)
+                        .putExtra(TradeDetailActivity.EXTRA_PROPOSAL_ID, proposalId))
+                }
+            }
+            NotificationType.COMMUNITY_EVENT -> {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.notification_community_title)
+                    .setMessage(getString(R.string.notification_event_details))
+                    .setPositiveButton(R.string.confirm, null)
+                    .show()
+            }
         }
-        panel.findViewById<View>(R.id.notificationMessage).setOnClickListener {
-            dialog.dismiss()
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.notification_message_title)
-                .setMessage(R.string.contact_not_available)
-                .setPositiveButton(R.string.confirm, null)
-                .show()
-        }
-        panel.findViewById<View>(R.id.notificationCommunityEvent).setOnClickListener {
-            dialog.dismiss()
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.notification_community_title)
-                .setMessage(R.string.notification_event_details)
-                .setPositiveButton(R.string.confirm, null)
-                .show()
-        }
+    }
+
+    private fun refreshNotificationBadge() {
+        val unreadCount = LocalStore.get(this).unreadNotificationCount()
+        binding.tvBellCount.text = if (unreadCount > 99) "99+" else unreadCount.toString()
+        binding.tvBellCount.isVisible = unreadCount > 0
     }
 
     private fun dp(value: Int): Int =
