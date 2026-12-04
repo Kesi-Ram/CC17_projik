@@ -46,7 +46,7 @@
     <string name="ewaste_bins">E-waste bin locations</string>
     <string name="search_bins">Search by name or address</string>
     <string name="bins_instructions">Choose a collection point below to open its location in Google Maps.</string>
-    <string name="no_bins">No collection points saved. Tap Add location to add an e-waste bin.</string>
+    <string name="no_bins">No collection points are available right now.</string>
     <string name="no_bin_matches">No locations match your search.</string>
     <string name="add_bin">Add location</string>
     <string name="edit_bin">Edit location</string>
