@@ -12,7 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import com.example.cc17_projik.databinding.ActivitySellBinding
-import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
 
 class SellActivity : AppCompatActivity() {
@@ -82,19 +82,15 @@ class SellActivity : AppCompatActivity() {
                     imageUri = photoUri))
             }.onSuccess { postedListing ->
                 published = true
-                NotificationHelper.showProductPostedNotification(this, title)
+                NotificationHelper.showProductPostedNotification(this, postedListing.title)
                 binding.btnPublish.isEnabled = false
                 drafts.edit { remove(store.profileId) }
-                Snackbar.make(
-                    binding.root,
-                    getString(R.string.listing_posted_banner, postedListing.title),
-                    Snackbar.LENGTH_LONG
-                ).setAction(R.string.view_my_listings) {
-                    startActivity(Intent(this, MarketActivity::class.java)
-                        .putExtra(MarketActivity.EXTRA_SHOW_MY_LISTINGS, true)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-                    finish()
-                }.show()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.item_posted)
+                    .setMessage(getString(R.string.product_posted_success_message, postedListing.title))
+                    .setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+                    .show()
             }.onFailure { showError(it) }
         }
     }
