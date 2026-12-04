@@ -77,8 +77,9 @@ class SellActivity : AppCompatActivity() {
                 drafts.edit { remove(store.profileId) }
                 MaterialAlertDialogBuilder(this).setTitle(R.string.item_posted)
                     .setMessage(R.string.item_posted_message).setCancelable(false)
-                    .setPositiveButton(R.string.view_market) { _, _ ->
+                    .setPositiveButton(R.string.view_my_listings) { _, _ ->
                         startActivity(Intent(this, MarketActivity::class.java)
+                            .putExtra(MarketActivity.EXTRA_SHOW_MY_LISTINGS, true)
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
                         finish()
                     }.setNegativeButton(android.R.string.ok) { _, _ -> finish() }.show()
