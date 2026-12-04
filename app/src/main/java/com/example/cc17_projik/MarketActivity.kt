@@ -23,7 +23,8 @@ class MarketActivity : AppCompatActivity() {
     }
 
     // The category currently selected in the chip group (null = show everything).
-    private var selectedCategory: Category? = null
+    private var selectedCategory: Category? = Category.OTHERS
+    private var showingMyListings = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +48,7 @@ class MarketActivity : AppCompatActivity() {
 
         setupRecyclerView()
         setupFilters()
+        setupMarketModes()
         binding.etSearch.doAfterTextChanged { refreshListings() }
         setupBottomNav()
 
@@ -73,6 +75,16 @@ class MarketActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_SHOW_MY_LISTINGS, false)) {
+            showingMyListings = true
+            binding.marketModeTabs.check(R.id.myListingsMode)
+        }
+        refreshListings()
+    }
+
     // Reload the listings every time this screen comes back into view,
     // so newly posted items show up right away.
     override fun onResume() {
@@ -96,6 +108,20 @@ class MarketActivity : AppCompatActivity() {
     // CATEGORY FILTERING
     // ---------------------------------------------------------
 
+    private fun setupMarketModes() {
+        binding.marketModeTabs.check(R.id.marketMode)
+        if (intent.getBooleanExtra(EXTRA_SHOW_MY_LISTINGS, false)) {
+            showingMyListings = true
+            binding.marketModeTabs.check(R.id.myListingsMode)
+        }
+        binding.marketModeTabs.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                showingMyListings = checkedId == R.id.myListingsMode
+                refreshListings()
+            }
+        }
+    }
+
     private fun setupFilters() {
         binding.chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
 
@@ -105,6 +131,7 @@ class MarketActivity : AppCompatActivity() {
                 R.id.PcParts -> Category.PC_PARTS
                 R.id.Laptops -> Category.LAPTOPS
                 R.id.Audio -> Category.AUDIO
+                R.id.Accessories -> Category.ACCESSORIES
                 else -> null // nothing selected -> show all listings
             }
 
@@ -116,9 +143,15 @@ class MarketActivity : AppCompatActivity() {
     // selected category filter (if any), and updates the RecyclerView.
     private fun refreshListings() {
         val query = binding.etSearch.text.toString().trim()
-        val all = LocalStore.get(this).data.listings.filter {
-            it.available && (query.isEmpty() || it.title.contains(query, ignoreCase = true) ||
-                it.description.contains(query, ignoreCase = true))
+        val store = LocalStore.get(this)
+        val all = store.data.listings.filter { listing ->
+            val belongsInSelectedPage = if (showingMyListings) {
+                listing.sellerId == store.profileId
+            } else {
+                listing.sellerId != store.profileId && listing.available
+            }
+            belongsInSelectedPage && (query.isEmpty() || listing.title.contains(query, ignoreCase = true) ||
+                listing.description.contains(query, ignoreCase = true))
         }
         val shown = selectedCategory?.let { category ->
             all.filter { it.category == category }
@@ -135,4 +168,7 @@ class MarketActivity : AppCompatActivity() {
 
     private fun openMarketListing(listing: Listing) = openProduct(listing.id)
 
+    companion object {
+        const val EXTRA_SHOW_MY_LISTINGS = "show_my_listings"
+    }
 }
