@@ -14,6 +14,7 @@
     <string name="available">Available for trade</string>
     <string name="traded">Trade accepted · Item unavailable</string>
     <string name="propose_trade">Propose a trade</string>
+    <string name="purchase_contact">Purchase / Contact seller</string>
     <string name="local_trade_notice">Local prototype: offers are saved on this device. They are not delivered to other devices.</string>
     <string name="local_profile_notice">Local profile: %1$s. Offers and responses stay on this device.</string>
     <string name="trade_for">Trade for</string>
@@ -35,6 +36,10 @@
     <string name="trade">Trade</string>
     <string name="maps">Maps</string>
     <string name="trades">Trades</string>
+    <string name="ui_market">Market</string>
+    <string name="ui_all">All</string>
+    <string name="ui_my_listings">My listings</string>
+    <string name="view_my_listings">View my listings</string>
     <string name="received">Received</string>
     <string name="sent">Sent</string>
     <string name="no_received_offers">No received offers yet. Publish an item from Sell; offers to your listings will appear here.</string>
@@ -42,7 +47,7 @@
     <string name="ewaste_bins">E-waste bin locations</string>
     <string name="search_bins">Search by name or address</string>
     <string name="bins_instructions">Choose a collection point below to open its location in Google Maps.</string>
-    <string name="no_bins">No collection points saved. Tap Add location to add an e-waste bin.</string>
+    <string name="no_bins">No collection points are available right now.</string>
     <string name="no_bin_matches">No locations match your search.</string>
     <string name="add_bin">Add location</string>
     <string name="edit_bin">Edit location</string>
@@ -89,7 +94,19 @@
     <string name="outgoing_status">%1$s · Offered by %2$s</string>
     <string name="item_posted">Item posted</string>
     <string name="item_posted_message">Your listing is saved in the marketplace on this device.</string>
+    <string name="listing_posted_banner">%1$s was posted.</string>
     <string name="view_market">View Market</string>
     <string name="draft_saved">Draft saved on this device.</string>
     <string name="local_login_notice">Prototype only. Use an email to identify a local profile; no online account is created or authenticated. Listings and trades stay on this device.</string>
+    <string name="offered_item_photo">Photo of the offered item</string>
+    <string name="your_item_photo">Photo of your item</string>
+    <string name="trade_direction">Trade direction</string>
+    <string name="sample_rating">★ 4.5</string>
+    <string name="contact_user">Contact User</string>
+    <string name="contact_not_available">Chat is not available in this prototype yet.</string>
+    <string name="notification_heading">NOTIFICATIONS</string>
+    <string name="no_notifications">You are all caught up.</string>
+    <string name="notification_community_title">Community event</string>
+    <string name="notification_event_details">The community e-waste donation drive is planned for next week. More event details will be shared soon.</string>
+    <string name="reject_offer">Reject offer</string>
 </resources>

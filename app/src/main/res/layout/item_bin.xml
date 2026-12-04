@@ -14,26 +14,13 @@
         android:layout_height="wrap_content"
         android:padding="16dp"
         android:orientation="vertical">
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical">
-            <TextView
-                android:id="@+id/tvName"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="@color/ink" />
-            <ImageButton
-                android:id="@+id/btnEdit"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_menu"
-                android:contentDescription="@string/edit_bin" />
-        </LinearLayout>
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/ink" />
         <TextView
             android:id="@+id/tvAddress"
             android:layout_width="match_parent"

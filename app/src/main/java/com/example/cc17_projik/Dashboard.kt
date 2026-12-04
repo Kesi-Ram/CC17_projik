@@ -121,7 +121,9 @@ class Dashboard : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val items = store.data.listings.filter { it.available }
+        val items = store.data.listings.filter {
+            it.available && it.sellerId != store.profileId
+        }
         binding.featuredCard.visibility = if (items.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
         items.firstOrNull()?.let { setupFeatured(it) }
         setupGrid(items.drop(1).take(4))

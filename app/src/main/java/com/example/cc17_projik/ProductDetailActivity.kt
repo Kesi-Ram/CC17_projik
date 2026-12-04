@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.example.cc17_projik.databinding.ActivityProductDetailBinding
 
 class ProductDetailActivity : AppCompatActivity() {
@@ -39,10 +40,14 @@ class ProductDetailActivity : AppCompatActivity() {
             tvLocation.text = getString(R.string.location_value, item.location.ifBlank { getString(R.string.not_specified) })
             tvDescription.text = item.description.ifBlank { getString(R.string.no_description) }
             tvAvailability.setText(if (item.available) R.string.available else R.string.traded)
+
             val ownListing = item.sellerId == store.profileId
             val pending = store.data.proposals.find {
                 it.listingId == listingId && it.senderId == store.profileId && it.status == TradeStatus.PENDING
             }
+
+            btnPurchaseContact.isVisible = !ownListing
+
             btnProposeTrade.isEnabled = item.available || ownListing
             btnProposeTrade.setText(when {
                 ownListing -> R.string.view_offers
