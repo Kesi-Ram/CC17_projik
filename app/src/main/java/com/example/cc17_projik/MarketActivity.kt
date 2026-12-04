@@ -23,7 +23,7 @@ class MarketActivity : AppCompatActivity() {
     }
 
     // The category currently selected in the chip group (null = show everything).
-    private var selectedCategory: Category? = Category.OTHERS
+    private var selectedCategory: Category? = null
     private var showingMyListings = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
