@@ -94,6 +94,7 @@
     <string name="outgoing_status">%1$s · Offered by %2$s</string>
     <string name="item_posted">Item posted</string>
     <string name="item_posted_message">Your listing is saved in the marketplace on this device.</string>
+    <string name="listing_posted_banner">%1$s was posted.</string>
     <string name="view_market">View Market</string>
     <string name="draft_saved">Draft saved on this device.</string>
     <string name="local_login_notice">Prototype only. Use an email to identify a local profile; no online account is created or authenticated. Listings and trades stay on this device.</string>
