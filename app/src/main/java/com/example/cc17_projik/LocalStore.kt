@@ -419,8 +419,7 @@ object MarketplaceJson {
             bins = root.getJSONArray("bins").objects().map { item -> BinLocation(
                 item.getString("id"), item.getString("name"), item.getString("address"),
                 item.optString("mapsUrl"), item.optString("notes")
-            ) }
-            ,
+            ) },
             notifications = root.optJSONArray("notifications")?.objects()?.map { item -> AppNotification(
                 id = item.getString("id"),
                 title = item.getString("title"),
