@@ -89,6 +89,7 @@ class MarketActivity : AppCompatActivity() {
             if (showingMyListings) R.id.myListingsMode else R.id.marketMode
         )
         refreshListings()
+        refreshNotificationBadge()
     }
 
     // Reload the listings every time this screen comes back into view,
