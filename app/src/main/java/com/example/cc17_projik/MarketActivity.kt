@@ -78,10 +78,10 @@ class MarketActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_SHOW_MY_LISTINGS, false)) {
-            showingMyListings = true
-            binding.marketModeTabs.check(R.id.myListingsMode)
-        }
+        showingMyListings = intent.getBooleanExtra(EXTRA_SHOW_MY_LISTINGS, false)
+        binding.marketModeTabs.check(
+            if (showingMyListings) R.id.myListingsMode else R.id.marketMode
+        )
         refreshListings()
     }
 
