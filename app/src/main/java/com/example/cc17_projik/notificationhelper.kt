@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat
  */
 object NotificationHelper {
 
-    private const val CHANNEL_ID = "gadgetloop_notifications"
+    private const val CHANNEL_ID = "gadgetloop_alerts_v2"
     private const val CHANNEL_NAME = "GadgetLoop Notifications"
 
     /**
@@ -30,7 +30,7 @@ object NotificationHelper {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_DEFAULT
+                NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Notifications about GadgetLoop activities"
             }
@@ -89,7 +89,8 @@ object NotificationHelper {
                 NotificationCompat.BigTextStyle()
                     .bigText("Your $productTitle has been successfully listed on GadgetLoop.")
             )
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
