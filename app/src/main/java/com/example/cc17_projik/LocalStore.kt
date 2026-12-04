@@ -140,7 +140,8 @@ class LocalStore private constructor(context: Context) {
         val sampleOffer = previousSampleOffer?.copy(
             id = "sample-offer",
             listingId = phone.id,
-            status = TradeStatus.PENDING
+            status = TradeStatus.PENDING,
+            imageUri = "android.resource://com.example.cc17_projik/" + R.drawable.item_iphone_duo_512gb
         ) ?: TradeProposal(
             id = "sample-offer",
             listingId = phone.id,
