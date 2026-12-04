@@ -35,6 +35,9 @@
     <string name="trade">Trade</string>
     <string name="maps">Maps</string>
     <string name="trades">Trades</string>
+    <string name="ui_market">Market</string>
+    <string name="ui_my_listings">My listings</string>
+    <string name="view_my_listings">View my listings</string>
     <string name="received">Received</string>
     <string name="sent">Sent</string>
     <string name="no_received_offers">No received offers yet. Publish an item from Sell; offers to your listings will appear here.</string>
