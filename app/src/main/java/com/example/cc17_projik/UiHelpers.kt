@@ -71,7 +71,14 @@ fun Activity.setupBottomNav(binding: ViewBottomNavBinding) {
         if (javaClass == destination) icon.setBackgroundResource(R.drawable.bg_nav_active)
         view.setOnClickListener {
             if (javaClass != destination) {
-                startActivity(Intent(this, destination).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                val intent = Intent(this, destination).addFlags(
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                )
+                startActivity(intent)
+
+                // Keep top-level tab changes still instead of using Android's slide transition.
+                @Suppress("DEPRECATION")
+                overridePendingTransition(0, 0)
             }
         }
     }
