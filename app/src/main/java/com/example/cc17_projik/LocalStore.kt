@@ -63,11 +63,11 @@ class LocalStore private constructor(context: Context) {
                 listing.imageUri == null &&
                     listing.title.equals("Iphone 13 Pro Max", ignoreCase = true) &&
                     listing.price == 320 && listing.category == Category.PHONES ->
-                    "${listing.sellerId}|iphone13"
+                    "iphone13-sample"
                 listing.imageUri == null &&
                     listing.title.equals("Airpods pro", ignoreCase = true) &&
                     listing.price == 180 && listing.category == Category.AUDIO ->
-                    "${listing.sellerId}|airpods"
+                    "airpods-sample"
                 else -> null
             }
             sampleKey == null || seenSampleListings.add(sampleKey)
@@ -75,57 +75,47 @@ class LocalStore private constructor(context: Context) {
     }
 
     private fun addSampleTradesForProfile(profile: String) {
-        val seededKey = "sample_trades_seeded:$profile"
         val listings = normalizeSampleListings(data.listings).toMutableList()
-        if (preferences.getBoolean(seededKey, false)) {
-            if (listings != data.listings) save(data.copy(listings = listings))
-            return
-        }
+        val profileName = profile.substringBefore('@').ifBlank { "Local user" }
+
+        // Reuse the one sample listing instead of creating another pair for every profile.
         val phoneIndex = listings.indexOfFirst {
-            it.sellerId == "demo-seller" && it.title.equals("Iphone 13 Pro Max", ignoreCase = true)
+            it.imageUri == null &&
+                it.title.equals("Iphone 13 Pro Max", ignoreCase = true) &&
+                it.price == 320 && it.category == Category.PHONES
         }
-        val phone: Listing
-        if (phoneIndex >= 0) {
-            phone = listings[phoneIndex].copy(
+        val phone = if (phoneIndex >= 0) {
+            listings[phoneIndex].copy(
                 sellerId = profile,
-                sellerName = profile.substringBefore('@').ifBlank { "Local user" },
+                sellerName = profileName,
                 imageRes = R.drawable.item_iphone_13_pro_max,
                 description = "Silver/white iPhone 13 Pro Max with triple rear cameras."
-            )
-            listings[phoneIndex] = phone
+            ).also { listings[phoneIndex] = it }
         } else {
-            val ownedPhoneIndex = listings.indexOfFirst {
-                it.sellerId == profile && it.title.equals("Iphone 13 Pro Max", ignoreCase = true)
-            }
-            if (ownedPhoneIndex >= 0) {
-                phone = listings[ownedPhoneIndex].copy(
-                    imageRes = R.drawable.item_iphone_13_pro_max,
-                    description = "Silver/white iPhone 13 Pro Max with triple rear cameras."
-                )
-                listings[ownedPhoneIndex] = phone
-            } else {
-                phone = Listing(
-                    id = (listings.maxOfOrNull { it.id } ?: 0) + 1,
-                    title = "iPhone 13 Pro Max",
-                    price = 320,
-                    condition = Condition.USED,
-                    category = Category.PHONES,
-                    imageRes = R.drawable.item_iphone_13_pro_max,
-                    description = "Blue iPhone 13 Pro Max in good condition.",
-                    location = "Not specified",
-                    sellerId = profile,
-                    sellerName = profile.substringBefore('@').ifBlank { "Local user" }
-                )
-                listings.add(phone)
-            }
+            Listing(
+                id = (listings.maxOfOrNull { it.id } ?: 0) + 1,
+                title = "iPhone 13 Pro Max",
+                price = 320,
+                condition = Condition.USED,
+                category = Category.PHONES,
+                imageRes = R.drawable.item_iphone_13_pro_max,
+                description = "Silver/white iPhone 13 Pro Max with triple rear cameras.",
+                location = "Not specified",
+                sellerId = profile,
+                sellerName = profileName
+            ).also { listings.add(it) }
         }
 
         val airPodsIndex = listings.indexOfFirst {
-            it.sellerId == profile && it.title.equals("Airpods pro", ignoreCase = true)
+            it.imageUri == null &&
+                it.title.equals("Airpods pro", ignoreCase = true) &&
+                it.price == 180 && it.category == Category.AUDIO
         }
         if (airPodsIndex >= 0) {
             listings[airPodsIndex] = listings[airPodsIndex].copy(
-                imageRes = R.drawable.item_iphone_13_pro_max,
+                sellerId = profile,
+                sellerName = profileName,
+                imageRes = R.drawable.item_airpods_pro,
                 description = "White AirPods Pro earbuds with a white charging case."
             )
         } else {
@@ -135,35 +125,38 @@ class LocalStore private constructor(context: Context) {
                 price = 180,
                 condition = Condition.GOOD,
                 category = Category.AUDIO,
-                imageRes = R.drawable.item_iphone_13_pro_max,
+                imageRes = R.drawable.item_airpods_pro,
                 description = "White AirPods Pro earbuds with a white charging case.",
                 location = "Not specified",
                 sellerId = profile,
-                sellerName = profile.substringBefore('@').ifBlank { "Local user" }
+                sellerName = profileName
             ))
         }
 
-        val sampleOfferId = "sample-offer-$profile"
-        val proposals = if (data.proposals.any { it.id == sampleOfferId }) {
-            data.proposals
-        } else {
-            listOf(TradeProposal(
-                id = sampleOfferId,
-                listingId = phone.id,
-                senderId = "demo-user-12345",
-                senderName = "User12345",
-                offeredTitle = "iPhone 11 64gb",
-                offeredDescription = "I want to trade this iPhone for your iPhone 13 Pro Max. I can add cash to cover the value.",
-                offeredCondition = Condition.USED,
-                imageUri = "android.resource://com.example.cc17_projik/" + R.drawable.item_iphone_duo_512gb,
-                createdAt = System.currentTimeMillis()
-            )) + data.proposals
+        // Old versions saved one sample offer per profile. Keep a single reusable demo offer.
+        val previousSampleOffer = data.proposals.firstOrNull {
+            it.id == "sample-offer" || it.id.startsWith("sample-offer-")
         }
+        val sampleOffer = previousSampleOffer?.copy(
+            id = "sample-offer",
+            listingId = phone.id,
+            status = TradeStatus.PENDING
+        ) ?: TradeProposal(
+            id = "sample-offer",
+            listingId = phone.id,
+            senderId = "demo-user-12345",
+            senderName = "User12345",
+            offeredTitle = "iPhone 11 64gb",
+            offeredDescription = "I want to trade this iPhone for your iPhone 13 Pro Max. I can add cash to cover the value.",
+            offeredCondition = Condition.USED,
+            imageUri = "android.resource://com.example.cc17_projik/" + R.drawable.item_iphone_duo_512gb,
+            createdAt = System.currentTimeMillis()
+        )
+        val proposals = data.proposals.filterNot {
+            it.id == "sample-offer" || it.id.startsWith("sample-offer-")
+        } + sampleOffer
 
         save(data.copy(listings = listings, proposals = proposals))
-        check(preferences.commitChanges { putBoolean(seededKey, true) }) {
-            "Could not save the sample trade items. Please try again."
-        }
     }
 
     fun addListing(listing: Listing) {
